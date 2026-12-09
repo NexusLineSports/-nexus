@@ -1,5 +1,5 @@
 # Rediveza — prototipo frontend
-Repositorio destino: https://github.com/NexusLineSports/-nexus (main). No se ha publicado ni autorizado la escritura todavía.
+Repositorio destino: https://github.com/NexusLineSports/-nexus (main). Código consolidado en main. Publicación web pendiente de autenticar la cuenta Cloudflare de Rediveza.
 
 Sitio estático, sin dependencias ni WebGL. Ejecutar `python -m http.server 8080` desde esta carpeta. Abrir http://localhost:8080. Los WebP son recortes provisionales de las maquetas aprobadas, no imágenes de catálogo de anunciantes. Movimiento ambiental CSS, desactivado con prefers-reduced-motion.
 
