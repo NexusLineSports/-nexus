@@ -12,3 +12,11 @@
 .ebay-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
 .ebay-status{grid-column:1/-1;padding:16px;border:1px dashed #b4c6d5;border-radius:12px}
 .ebay-note{font-size:.85rem}
+.ebay-manual-card{border:1px solid #dce4eb;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#f6f8fb}
+.ebay-manual-card h3{font-size:1rem;line-height:1.4;color:#142638}
+.ebay-manual-card p{font-size:.85rem;color:#43576a}
+.ebay-card-market{font-size:.75rem;color:#43576a;font-weight:700}
+.ebay-buy{display:block;margin-top:auto;background:#3665f3;color:#fff;border-radius:8px;padding:12px;text-align:center;font-weight:700;font-size:.9rem}
+.ebay-collections{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.ebay-collections h3{flex-basis:100%;font-size:1rem}
+.ebay-collections a{color:#1649c8;border:1px solid #c4d3ee;padding:9px 12px;border-radius:8px;font-size:.9rem}
