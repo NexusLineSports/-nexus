@@ -6,26 +6,27 @@ const cache=new Map();
 let tokenCache;
 const reply=(status,body=null)=>new Response(body===null?null:JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 async function getKey(kid,env,fetcher){
+ let step='cache';try{
  const hit=cache.get(kid);
  if(hit&&hit.until>Date.now())return hit.key;
  if(!tokenCache||tokenCache.until<Date.now()){
-  const res=await fetcher('https://api.ebay.com/identity/v1/oauth2/token',{
+  step='oauth-fetch';const res=await fetcher('https://api.ebay.com/identity/v1/oauth2/token',{
    method:'POST',headers:{Authorization:'Basic '+Buffer.from(env.EBAY_CLIENT_ID+':'+env.EBAY_CLIENT_SECRET).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},
    body:new URLSearchParams({grant_type:'client_credentials',scope:'https://api.ebay.com/oauth/api_scope'}),redirect:'error',signal:AbortSignal.timeout(8000)});
   if(!res.ok){console.warn('EBAY_DIAG OAuth HTTP '+res.status);throw Error('OAuth unavailable');}
-  const data=await res.json();
+  step='oauth-json';const data=await res.json();
   if(typeof data.access_token!=='string'||!Number.isFinite(Number(data.expires_in)))throw Error('Invalid OAuth response');
   tokenCache={token:data.access_token,until:Date.now()+Math.max(0,Number(data.expires_in)-60)*1000};
  }
- const res=await fetcher(KEYS+encodeURIComponent(kid),{headers:{Authorization:'Bearer '+tokenCache.token},redirect:'error',signal:AbortSignal.timeout(8000)});
+ step='key-fetch';const res=await fetcher(KEYS+encodeURIComponent(kid),{headers:{Authorization:'Bearer '+tokenCache.token},redirect:'error',signal:AbortSignal.timeout(8000)});
  if(!res.ok){console.warn('EBAY_DIAG public key HTTP '+res.status);throw Error('Public key unavailable');}
- const data=await res.json();
+ step='key-json';const data=await res.json();
  if(typeof data.key!=='string')throw Error('Missing public key');
  const pem=data.key.replace(/-----BEGIN PUBLIC KEY-----\s*/,'-----BEGIN PUBLIC KEY-----\n').replace(/\s*-----END PUBLIC KEY-----/,'\n-----END PUBLIC KEY-----');
- const key=createPublicKey({key:pem,format:"pem",type:"spki"});
+ step="key-parse";const key=createPublicKey({key:pem,format:"pem",type:"spki"});
  if(key.asymmetricKeyType!=='ec')throw Error('Unexpected key type');
  if(cache.size>=100)cache.delete(cache.keys().next().value);
- cache.set(kid,{key,until:Date.now()+3600000});return key;
+ cache.set(kid,{key,until:Date.now()+3600000});return key;}catch(e){console.warn("EBAY_DIAG key-step="+step);throw e}
 }
 function parseHeader(value){
  if(typeof value!=='string'||value.length>8192||!value)return null;
