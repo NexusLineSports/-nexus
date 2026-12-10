@@ -14,6 +14,7 @@ export function normalize(row,market,category,campaign,now=Date.now()){
 }
 async function json(url,options){const r=await fetch(url,{...options,signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('eBay request failed: HTTP '+r.status);return r.json()}
 async function main(){
+ throw Error('Legacy keyword import retired: use the curated staging pipeline after API and compliance approval. No catalog changed.');
  const {EBAY_CLIENT_ID,EBAY_CLIENT_SECRET,EBAY_CAMPAIGN_ID,EBAY_PRODUCTION_AUTHORIZED}=process.env;
  if(EBAY_PRODUCTION_AUTHORIZED!=='yes'||!EBAY_CLIENT_ID||!EBAY_CLIENT_SECRET||!/^\d{10}$/.test(EBAY_CAMPAIGN_ID||''))throw Error('Production authorization, developer credentials and verified EPN campaign required. No catalog changed.');
  const market=process.argv[2]||'ES', target=Number(process.argv[3]||1000);

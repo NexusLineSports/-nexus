@@ -1,0 +1,17 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {browseRequest} from './ebay-destinations.mjs';
+import {stageCatalog} from './catalog-stage.mjs';
+import {FREE_LIMITS} from './catalog-policy.mjs';
+const now=Date.parse('2026-12-10T12:00:00Z'),checkedAt=new Date(now).toISOString(),campaign='0000000000';
+const row={itemId:'fixture',title:'Test only',price:{value:'10',currency:'USD'},condition:'New',buyingOptions:['FIXED_PRICE'],image:{imageUrl:'https://i.ebayimg.com/test.jpg'},itemAffiliateWebUrl:'https://www.ebay.com/itm/test?campid='+campaign};
+const evidence={itemId:'fixture',market:'CL',category:'tech',demand:{source:'ebay-marketing-best-selling',sourceMarketplace:'EBAY_US',rank:1,checkedAt},seller:{feedbackPercent:99,feedbackCount:500,checkedAt},product:{identity:'fixture',manufacturerOrBrand:'test',condition:'New',riskReview:'clear'},offer:{availability:'available',checkedAt,shippingCost:5,shippingCurrency:'USD',deliveryCountry:'CL',deliveryTerms:'standard',returnTerms:'30 days'}};
+const rec={row,evidence,category:'tech',destination:'CL',sourceMarketplace:'EBAY_US',deliveryCountryVerified:'CL'};
+const base={destination:'CL',campaign,authorized:true,activeListings:1,records:[rec],now,projected:Object.fromEntries(Object.keys(FREE_LIMITS).map(k=>[k,1]))};
+test('all three destinations use official US marketplace and distinct shipping filters',()=>{for(const d of ['US','CL','MX']){const r=browseRequest(d,'123',campaign);assert.equal(r.headers['X-EBAY-C-MARKETPLACE-ID'],'EBAY_US');assert.match(new URL(r.url).searchParams.get('filter'),new RegExp('deliveryCountry:'+d))}});
+test('Spain deferred',()=>assert.throws(()=>browseRequest('ES','123',campaign)));
+test('curated offer enters staging with actual currency and destination',()=>{const r=stageCatalog(base);assert.equal(r.admitted,true);assert.equal(r.items[0].market,'CL');assert.equal(r.items[0].currency,'USD');assert.equal(r.items[0].demandMarket,'US');assert.equal(r.items[0].selection.totalCost,15)});
+test('wrong shipping destination rejected',()=>assert.equal(stageCatalog({...base,records:[{...rec,deliveryCountryVerified:'US'}]}).admitted,false));
+test('unverified demand or seller rejected',()=>assert.equal(stageCatalog({...base,records:[{...rec,evidence:{...evidence,seller:undefined}}]}).admitted,false));
+test('unknown budget rejects entire staged batch',()=>assert.equal(stageCatalog({...base,projected:{}}).admitted,false));
+test('missing authorization rejects before staging',()=>assert.throws(()=>stageCatalog({...base,authorized:false})));
