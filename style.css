@@ -30,4 +30,6 @@
 .rediveza-promo-side a{background:#fff;color:#102a3e;border:1px solid #ccd9e0;border-radius:12px;text-decoration:none;font-weight:700;padding:16px;display:flex;justify-content:space-between;align-items:center;flex:1}
 .rediveza-promo-side a:hover,.rediveza-promo-side a:focus-visible{border-color:#f5a623;outline:2px solid #f5a623}
 .rediveza-promo-side a span{color:#a84a00;margin-left:8px}
-@media(max-width:760px){.rediveza-ebay-promo{grid-template-columns:1fr}.rediveza-promo-main{grid-row:1}.rediveza-promo-side{flex-direction:row}.rediveza-promo-side a{padding:12px;font-size:.9rem}}
+@media(max-width:760px){.rediveza-ebay-promo{grid-template-columns:1fr}.rediveza-promo-main{grid-row:1}.rediveza-promo-side{flex-direction:row}.rediveza-promo-side a{padding:12px;font-size:.9rem}} 
+/* Search guide navigation */
+.guide-links{display:flex;flex-wrap:wrap;gap:10px;background:transparent;padding:8px 0}.guide-links a{display:inline-block;padding:9px 12px;border:1px solid #8194a4;border-radius:8px;text-decoration:underline;color:inherit}

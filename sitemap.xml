@@ -1,1 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://rediveza.pages.dev/</loc></url></urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rediveza.pages.dev/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/technology/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/home/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/sports/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/tools/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/us/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/chile/</loc></url>
+  <url><loc>https://rediveza.pages.dev/guides/mexico/</loc></url>
+</urlset>
