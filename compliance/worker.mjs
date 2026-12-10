@@ -22,7 +22,7 @@ async function getKey(kid,env,fetcher){
  const data=await res.json();
  if(typeof data.key!=='string')throw Error('Missing public key');
  const pem=data.key.replace(/-----BEGIN PUBLIC KEY-----\s*/,'-----BEGIN PUBLIC KEY-----\n').replace(/\s*-----END PUBLIC KEY-----/,'\n-----END PUBLIC KEY-----');
- const key=createPublicKey(pem);
+ const key=createPublicKey({key:pem,format:"pem",type:"spki"});
  if(key.asymmetricKeyType!=='ec')throw Error('Unexpected key type');
  if(cache.size>=100)cache.delete(cache.keys().next().value);
  cache.set(kid,{key,until:Date.now()+3600000});return key;
@@ -51,7 +51,7 @@ function deletion(message){
  if(ids.every(x=>x===null))return null;
  return {event:createHash('sha256').update(n.notificationId).digest('hex'),ids};
 }
-export function createHandler({fetcher=fetch,lookupKey=getKey}={}){
+export function createHandler({fetcher=(...args)=>globalThis.fetch(...args),lookupKey=getKey}={}){
  return async function handle(request,env){
   const url=new URL(request.url);
   if(url.pathname!=='/ebay/deletion')return reply(404);
@@ -81,7 +81,7 @@ export function createHandler({fetcher=fetch,lookupKey=getKey}={}){
     env.DB.prepare('INSERT OR IGNORE INTO deletion_receipts(event_hash,completed_at) VALUES (?,?)').bind(job.event,new Date().toISOString())
    ]);
    return reply(204);
-  }catch(e){console.warn("EBAY_DIAG stage="+stage+" type="+(e instanceof Error?e.name:"unknown"));return reply(503)}
+  }catch(e){console.warn("EBAY_DIAG stage="+stage+" type="+(e instanceof Error?e.name:"unknown")+" class="+(/illegal invocation/i.test(e?.message)?"invocation":/timeout/i.test(e?.message)?"timeout":/key|pem|decoder/i.test(e?.message)?"key-format":/not implemented|not supported/i.test(e?.message)?"runtime-support":"other"));return reply(503)}
  };
 }
 export default {fetch:createHandler()};
