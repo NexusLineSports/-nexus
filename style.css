@@ -20,3 +20,14 @@
 .ebay-collections{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}
 .ebay-collections h3{flex-basis:100%;font-size:1rem}
 .ebay-collections a{color:#1649c8;border:1px solid #c4d3ee;padding:9px 12px;border-radius:8px;font-size:.9rem}
+/* eBay discovery: in-flow side offers, no overlay or fabricated discount. */
+.rediveza-ebay-promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-top:26px;margin-bottom:26px}
+.rediveza-promo-main{background:#102a3e;border:1px solid #365268;border-radius:16px;padding:26px;color:#fff}
+.rediveza-promo-main h2{font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.15;margin:12px 0}
+.rediveza-promo-main p{line-height:1.5;margin:10px 0;color:#e0e8ed}
+.rediveza-promo-kicker{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:#ffb85b}
+.rediveza-promo-side{display:flex;flex-direction:column;gap:12px}
+.rediveza-promo-side a{background:#fff;color:#102a3e;border:1px solid #ccd9e0;border-radius:12px;text-decoration:none;font-weight:700;padding:16px;display:flex;justify-content:space-between;align-items:center;flex:1}
+.rediveza-promo-side a:hover,.rediveza-promo-side a:focus-visible{border-color:#f5a623;outline:2px solid #f5a623}
+.rediveza-promo-side a span{color:#a84a00;margin-left:8px}
+@media(max-width:760px){.rediveza-ebay-promo{grid-template-columns:1fr}.rediveza-promo-main{grid-row:1}.rediveza-promo-side{flex-direction:row}.rediveza-promo-side a{padding:12px;font-size:.9rem}}
