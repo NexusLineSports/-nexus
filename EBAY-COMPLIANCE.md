@@ -1,0 +1,5 @@
+﻿# eBay production compliance
+2026-12-10: Production keyset created, OAuth HTTP 401, developer portal explicitly shows disabled pending marketplace account deletion compliance.
+Rediveza plans to persist eBay catalog data; do not claim the non-persistence exemption.
+The challenge module implements the validation hash only and is not exposed publicly. Before registration/deployment, implement HTTPS GET challenge and signed POST notification processing, verified public-key retrieval, durable idempotent deletion handling, data inventory including caches/backups, and secret configuration outside Git. Never acknowledge unprocessed notifications as completed. Test the complete deployed endpoint and then register its exact URL and verification token in the developer portal. Retry OAuth only after the keyset is enabled. Production Browse and Feed approval and EPN campaign validation are separate gates.
+Official documentation: https://developer.ebay.com/develop/guides/sell/marketplace-user-account-deletion
