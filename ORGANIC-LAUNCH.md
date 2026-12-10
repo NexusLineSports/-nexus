@@ -1,0 +1,8 @@
+﻿# Organic launch — Rediveza
+Markets: US first in English; Chile and Mexico in local Spanish. No paid ads; no claims of verified bestseller ranking or discounts until evidence arrives. Publish only through Rediveza-owned accounts, not NexyPet or personal accounts. Clearly disclose affiliate commission.
+## First campaign
+US technology: Shopping for a laptop or phone on eBay? Check the exact model, condition, included charger and delivery cost before you buy. Our buying guide puts those checks in one place. https://rediveza.pages.dev/guides/technology/?utm_source=social&utm_medium=organic&utm_campaign=launch
+Chile: Antes de comprar en eBay desde Chile, revisa si el vendedor despacha a tu comuna, el costo final y las condiciones de devolución. Nuestra guía reúne los puntos que conviene revisar. https://rediveza.pages.dev/guides/chile/?utm_source=social&utm_medium=organic&utm_campaign=launch
+Mexico: ¿Compras en eBay desde México? Revisa el envío a tu código postal, el precio en dólares y los posibles cargos de importación antes de elegir. https://rediveza.pages.dev/guides/mexico/?utm_source=social&utm_medium=organic&utm_campaign=launch
+US tools: A bare power tool and a complete kit can look similar online. Check the exact model, battery platform, charger and delivery cost. https://rediveza.pages.dev/guides/tools/?utm_source=social&utm_medium=organic&utm_campaign=launch
+No external social posts have been sent; connect independent brand accounts first. IndexNow notifications are discovery requests, not proof of indexing or traffic. Submit only newly added or changed canonical URLs.
