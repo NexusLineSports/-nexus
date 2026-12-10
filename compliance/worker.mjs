@@ -12,7 +12,7 @@ async function getKey(kid,env,fetcher){
  if(!tokenCache||tokenCache.until<Date.now()){
   step='oauth-fetch';const res=await fetcher('https://api.ebay.com/identity/v1/oauth2/token',{
    method:'POST',headers:{Authorization:'Basic '+Buffer.from(env.EBAY_CLIENT_ID+':'+env.EBAY_CLIENT_SECRET).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},
-   body:new URLSearchParams({grant_type:'client_credentials',scope:'https://api.ebay.com/oauth/api_scope'}),redirect:'error',signal:AbortSignal.timeout(8000)});
+   body:'grant_type=client_credentials&scope=https%3A%2F%2Fapi.ebay.com%2Foauth%2Fapi_scope',redirect:'error',signal:AbortSignal.timeout(8000)});
   if(!res.ok){console.warn('EBAY_DIAG OAuth HTTP '+res.status);throw Error('OAuth unavailable');}
   step='oauth-json';const data=await res.json();
   if(typeof data.access_token!=='string'||!Number.isFinite(Number(data.expires_in)))throw Error('Invalid OAuth response');
