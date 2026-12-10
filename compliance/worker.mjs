@@ -1,4 +1,4 @@
-﻿import {createHash,createVerify,createPublicKey} from 'node:crypto';
+import {createHash,createVerify,createPublicKey} from 'node:crypto';
 import {challengeResponse} from '../ebay-deletion-challenge.mjs';
 const TOPIC='MARKETPLACE_ACCOUNT_DELETION';
 const KEYS='https://api.ebay.com/commerce/notification/v1/public_key/';
@@ -12,13 +12,13 @@ async function getKey(kid,env,fetcher){
   const res=await fetcher('https://api.ebay.com/identity/v1/oauth2/token',{
    method:'POST',headers:{Authorization:'Basic '+Buffer.from(env.EBAY_CLIENT_ID+':'+env.EBAY_CLIENT_SECRET).toString('base64'),'Content-Type':'application/x-www-form-urlencoded'},
    body:new URLSearchParams({grant_type:'client_credentials',scope:'https://api.ebay.com/oauth/api_scope'}),redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(!res.ok)throw Error('OAuth unavailable');
+  if(!res.ok){console.warn('EBAY_DIAG OAuth HTTP '+res.status);throw Error('OAuth unavailable');}
   const data=await res.json();
   if(typeof data.access_token!=='string'||!Number.isFinite(Number(data.expires_in)))throw Error('Invalid OAuth response');
   tokenCache={token:data.access_token,until:Date.now()+Math.max(0,Number(data.expires_in)-60)*1000};
  }
  const res=await fetcher(KEYS+encodeURIComponent(kid),{headers:{Authorization:'Bearer '+tokenCache.token},redirect:'error',signal:AbortSignal.timeout(8000)});
- if(!res.ok)throw Error('Public key unavailable');
+ if(!res.ok){console.warn('EBAY_DIAG public key HTTP '+res.status);throw Error('Public key unavailable');}
  const data=await res.json();
  if(typeof data.key!=='string')throw Error('Missing public key');
  const pem=data.key.replace(/-----BEGIN PUBLIC KEY-----\s*/,'-----BEGIN PUBLIC KEY-----\n').replace(/\s*-----END PUBLIC KEY-----/,'\n-----END PUBLIC KEY-----');
@@ -68,19 +68,20 @@ export function createHandler({fetcher=fetch,lookupKey=getKey}={}){
   if(Number(request.headers.get('content-length'))>65536)return reply(413);
   let body,msg;
   try{body=await request.text();if(Buffer.byteLength(body)>65536)return reply(413);msg=JSON.parse(body)}catch{return reply(400)}
+  let stage='key';
   try{
    const key=await lookupKey(header.kid,env,fetcher);
-   if(!verify(body,msg,header,key))return reply(412);
+   stage="verify"; if(!verify(body,msg,header,key))return reply(412);
    const job=deletion(msg);
    if(!job)return reply(400);
    // All persisted eBay records must be in this inventory. Never store raw notification IDs or payloads.
    // D1 batch is transactional: acknowledge only if deletion and receipt succeed.
-   await env.DB.batch([
+   stage="database"; await env.DB.batch([
     env.DB.prepare('DELETE FROM ebay_records WHERE username = ? OR user_id = ? OR eias_token = ?').bind(...job.ids),
     env.DB.prepare('INSERT OR IGNORE INTO deletion_receipts(event_hash,completed_at) VALUES (?,?)').bind(job.event,new Date().toISOString())
    ]);
    return reply(204);
-  }catch{return reply(503)}
+  }catch(e){console.warn("EBAY_DIAG stage="+stage+" type="+(e instanceof Error?e.name:"unknown"));return reply(503)}
  };
 }
 export default {fetch:createHandler()};
