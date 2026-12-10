@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rediveza.pages.dev/sitemap.xml
