@@ -1,0 +1,14 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluateListing} from './catalog-quality.mjs';
+const now=Date.parse('2026-12-10T12:00:00Z'),at='2026-12-10T11:00:00Z';
+const item={id:'example',market:'US',category:'tech',price:40,condition:'New',expiresAt:'2026-12-10T15:00:00Z'};
+const evidence={itemId:'example',market:'US',category:'tech',demand:{source:'ebay-marketing-best-selling',rank:2,checkedAt:at},seller:{feedbackPercent:99,feedbackCount:500,checkedAt:at},product:{identity:'example-model',manufacturerOrBrand:'Example',condition:'New',riskReview:'clear'},offer:{availability:'available',checkedAt:at,shippingCost:5,deliveryTerms:'standard',returnTerms:'30 days'}};
+const check=(i,e)=>evaluateListing(i,e,{now});
+test('eligible evidence produces selection and total cost',()=>{const r=check(item,evidence);assert.equal(r.accepted,true);assert.equal(r.selection.totalCost,45)});
+test('bestseller alone is insufficient',()=>assert.equal(check(item,{...evidence,seller:undefined}).accepted,false));
+test('low seller reputation rejected',()=>assert.ok(check(item,{...evidence,seller:{...evidence.seller,feedbackPercent:95}}).reasons.includes('seller-evidence-insufficient')));
+test('unresolved origin or risk rejected',()=>assert.equal(check(item,{...evidence,product:{...evidence.product,riskReview:'unknown'}}).accepted,false));
+test('unknown shipping or returns rejected',()=>assert.equal(check(item,{...evidence,offer:{...evidence.offer,shippingCost:undefined}}).accepted,false));
+test('stale demand and mismatched evidence rejected',()=>{assert.equal(check(item,{...evidence,demand:{...evidence.demand,checkedAt:'2026-09-01T00:00:00Z'}}).accepted,false);assert.equal(check(item,{...evidence,itemId:'different'}).accepted,false)});
+test('expired listing and fake demand source rejected',()=>{assert.equal(check({...item,expiresAt:at},evidence).accepted,false);assert.equal(check(item,{...evidence,demand:{source:'views',rank:1,checkedAt:at}}).accepted,false)});
