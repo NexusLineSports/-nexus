@@ -1,0 +1,11 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import {admitCatalog,FREE_LIMITS,PHASE_ONE_CAP} from './catalog-policy.mjs';
+const projected=Object.fromEntries(Object.entries(FREE_LIMITS).map(([k,v])=>[k,Math.floor(v*0.5)]));
+const base={projected,activeListings:1,verifiedDemand:true,authorized:true};
+test('measured eligible admission succeeds',()=>assert.equal(admitCatalog(base).ok,true));
+test('no verified demand or authorization rejects',()=>{assert.equal(admitCatalog({...base,verifiedDemand:false}).ok,false);assert.equal(admitCatalog({...base,authorized:false}).ok,false)});
+test('phase ceiling enforced',()=>assert.equal(admitCatalog({...base,activeListings:PHASE_ONE_CAP+1}).reason,'listing-cap'));
+test('missing metrics reject',()=>assert.equal(admitCatalog({...base,projected:{}}).reason,'unknown-or-invalid-budget'));
+test('free resource reserve prevents growth',()=>assert.equal(admitCatalog({...base,projected:{...projected,r2Bytes:9_000_000_000}}).reason,'free-budget-reserve'));
+test('cannot expand configured free limits',()=>assert.equal(admitCatalog({...base,limits:{...FREE_LIMITS,r2Bytes:100_000_000_000}}).ok,false));
