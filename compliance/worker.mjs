@@ -1,3 +1,4 @@
+import {collect,saveSnapshot,publicCatalog} from './browse-pilot.mjs';
 import {createHash,createVerify,createPublicKey} from 'node:crypto';
 import {challengeResponse} from '../ebay-deletion-challenge.mjs';
 const TOPIC='MARKETPLACE_ACCOUNT_DELETION';
@@ -85,4 +86,8 @@ export function createHandler({fetcher=(...args)=>globalThis.fetch(...args),look
   }catch(e){console.warn("EBAY_DIAG stage="+stage+" type="+(e instanceof Error?e.name:"unknown")+" class="+(/illegal invocation/i.test(e?.message)?"invocation":/timeout/i.test(e?.message)?"timeout":/key|pem|decoder/i.test(e?.message)?"key-format":/not implemented|not supported/i.test(e?.message)?"runtime-support":"other"));return reply(503)}
  };
 }
-export default {fetch:createHandler()};
+const deletionHandler=createHandler();
+export default {
+ fetch(request,env){return new URL(request.url).pathname==='/catalog'?publicCatalog(request,env):deletionHandler(request,env)},
+ async scheduled(event,env){const country={'0 */2 * * *':'US','10 */2 * * *':'CL','20 */2 * * *':'MX'}[event.cron];if(!country)return;try{const snapshot=await collect(country,env,(...a)=>globalThis.fetch(...a));await saveSnapshot(env.DB,snapshot);console.log('CATALOG '+country+' '+snapshot.items.length)}catch{console.warn('CATALOG refresh failed '+country)}}
+};
