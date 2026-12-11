@@ -1,10 +1,13 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectItem,saveSnapshot,publicCatalog} from './browse-pilot.mjs';
+import {selectItem,saveSnapshot,publicCatalog,scheduledGroup,GROUP_CAP,MARKET_CAP} from './browse-pilot.mjs';
 const now=Date.now(),row={itemId:'v1|123|0'};
 const item={...row,title:'Test mouse',condition:'New',seller:{username:'test',feedbackPercentage:'99',feedbackScore:200},buyingOptions:['FIXED_PRICE'],price:{value:'10',currency:'USD'},itemAffiliateWebUrl:'https://www.ebay.com/itm/123?campid=5339277196',image:{imageUrl:'https://i.ebayimg.com/images/test.jpg'},estimatedAvailabilities:[{estimatedAvailabilityStatus:'IN_STOCK',estimatedSoldQuantity:12}],returnTerms:{returnsAccepted:true},shippingOptions:[{shippingCost:{value:'5',currency:'USD'},shipToLocationUsedForEstimate:{country:'US'}}]};
-test('seller-filtered actual details, bounded freshness',()=>{const i=selectItem(row,item,'US','technology',now);assert.equal(i.shipping,5);assert.equal(i.soldEstimate,12);assert.equal(i.expiresAt,now+14400000)});
+test('seller-filtered actual details, bounded freshness',()=>{const i=selectItem(row,item,'US','technology',now);assert.equal(i.shipping,5);assert.equal(i.soldEstimate,12);assert.equal(i.expiresAt,now+21600000)});
 test('reject bad seller, link and unavailable',()=>{for(const x of [{seller:{username:'test',feedbackPercentage:90,feedbackScore:200}},{itemAffiliateWebUrl:'https://other.com/?campid=5339277196'},{estimatedAvailabilities:[]}])assert.equal(selectItem(row,{...item,...x},'US','technology',now),null)});
 test('no cross-country shipping quote',()=>assert.equal(selectItem(row,item,'CL','technology',now).shipping,null));
 test('expired records not returned',async()=>{const good=selectItem(row,item,'US','technology',now);const env={DB:{prepare:()=>({bind:()=>({all:async()=>({results:[{payload:JSON.stringify(good)},{payload:JSON.stringify({...good,expiresAt:now-1})}]})})})}};const res=await publicCatalog(new Request('https://example.com/catalog?country=US'),env);assert.equal((await res.json()).items.length,1)});
 test('snapshot uses existing deletion inventory and race guard',async()=>{const good=selectItem(row,item,'US','technology',now);let stmts;const db={prepare:sql=>({bind:(...params)=>({sql,params})}),batch:async s=>{stmts=s}};await saveSnapshot(db,{country:'US',start:now,items:[good]});assert.equal(stmts[0].params[0],'pilot:US:%');assert.equal(stmts[1].params[1],'test');assert.match(stmts[1].sql,/deletion_receipts/)});
+
+test('group refresh preserves other categories',async()=>{const good=selectItem(row,item,'US','technology',now);let stmts;const db={prepare:sql=>({bind:(...params)=>({sql,params})}),batch:async s=>{stmts=s}};await saveSnapshot(db,{country:'US',category:'technology',start:now,items:[good]});assert.equal(stmts[0].params[0],'pilot:US:technology:%');assert.equal(stmts[1].params[0],'pilot:US:technology:'+good.id)});
+test('scheduler covers all 12 groups every four hours without overlap',()=>{const groups=[];for(let m=0;m<240;m+=10){const d=new Date(Date.UTC(2026,11,11,0,m));const g=scheduledGroup(d);if(g)groups.push(g.country+':'+g.category)}assert.equal(groups.length,12);assert.equal(new Set(groups).size,12);assert.equal(GROUP_CAP,30);assert.equal(MARKET_CAP,120)});

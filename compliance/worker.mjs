@@ -1,4 +1,4 @@
-import {collect,saveSnapshot,publicCatalog} from './browse-pilot.mjs';
+import {collect,saveSnapshot,publicCatalog,scheduledGroup} from './browse-pilot.mjs';
 import {createHash,createVerify,createPublicKey} from 'node:crypto';
 import {challengeResponse} from '../ebay-deletion-challenge.mjs';
 const TOPIC='MARKETPLACE_ACCOUNT_DELETION';
@@ -89,5 +89,5 @@ export function createHandler({fetcher=(...args)=>globalThis.fetch(...args),look
 const deletionHandler=createHandler();
 export default {
  fetch(request,env){return new URL(request.url).pathname==='/catalog'?publicCatalog(request,env):deletionHandler(request,env)},
- async scheduled(event,env){const country={'0 */2 * * *':'US','10 */2 * * *':'CL','20 */2 * * *':'MX'}[event.cron];if(!country)return;try{const snapshot=await collect(country,env,(...a)=>globalThis.fetch(...a));await saveSnapshot(env.DB,snapshot);console.log('CATALOG '+country+' '+snapshot.items.length)}catch{console.warn('CATALOG refresh failed '+country)}}
+ async scheduled(event,env){const group=scheduledGroup(new Date(event.scheduledTime));if(!group)return;try{const snapshot=await collect(group.country,env,(...a)=>globalThis.fetch(...a),group.category);await saveSnapshot(env.DB,snapshot);console.log('CATALOG '+group.country+' '+group.category+' '+snapshot.items.length)}catch{console.warn('CATALOG refresh failed '+group.country+' '+group.category)}}
 };
