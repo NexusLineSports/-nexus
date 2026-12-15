@@ -13,3 +13,5 @@ CREATE TABLE IF NOT EXISTS deletion_receipts (
  event_hash TEXT PRIMARY KEY,
  completed_at TEXT NOT NULL
 );
+-- Idempotent, additive migration. Run against the existing compliance D1 before deploying the Worker.
+CREATE INDEX IF NOT EXISTS deletion_receipts_completed_at ON deletion_receipts(completed_at);

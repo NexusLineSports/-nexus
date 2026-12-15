@@ -53,11 +53,14 @@ export async function collect(country,env,fetcher=globalThis.fetch,onlyCategory=
  }
  return {country,category:onlyCategory,start,items:out};
 }
+// All inventory prefixes end in ':'; ';' is its immediate ASCII successor.
+// A half-open BINARY range uses the existing record_id primary-key index.
+function prefixBounds(prefix){return [prefix,prefix.slice(0,-1)+';']}
 export async function saveSnapshot(db,{country,category=null,start,items}){
  if(!COUNTRIES.includes(country)||!Number.isFinite(start)||category!==null&&!Object.hasOwn(GROUPS,category)||items.length>(category===null?MARKET_CAP:GROUP_CAP))throw Error('Invalid snapshot');
  const prefix='pilot:'+country+':'+(category===null?'':category+':');
  const since=new Date(start).toISOString();
- const statements=[db.prepare('DELETE FROM ebay_records WHERE record_id LIKE ?').bind(prefix+'%')];
+ const statements=[db.prepare('DELETE FROM ebay_records WHERE record_id >= ? AND record_id < ?').bind(...prefixBounds(prefix))];
  for(const i of items){
   if(i.country!==country||!i.seller||!i.id||category!==null&&i.category!==category)throw Error('Invalid record');
   statements.push(db.prepare("INSERT INTO ebay_records(record_id,username,payload) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM deletion_receipts WHERE completed_at >= ?)").bind('pilot:'+country+':'+i.category+':'+i.id,i.seller,JSON.stringify(i),since));
@@ -70,7 +73,7 @@ export async function publicCatalog(request,env){
  const reply=(s,b)=>new Response(JSON.stringify(b),{status:s,headers});
  if(request.method!=='GET'||!COUNTRIES.includes(country)||!env.DB)return reply(400,{items:[]});
  try{
-  const r=await env.DB.prepare('SELECT payload FROM ebay_records WHERE record_id LIKE ? LIMIT 128').bind('pilot:'+country+':%').all();
+  const r=await env.DB.prepare('SELECT payload FROM ebay_records WHERE record_id >= ? AND record_id < ? LIMIT 128').bind(...prefixBounds('pilot:'+country+':')).all();
   const now=Date.now(),seen=new Set(),items=r.results.map(r=>JSON.parse(r.payload)).filter(i=>i.country===country&&i.checkedAt<=now&&i.expiresAt>now&&!seen.has(i.id)&&seen.add(i.id));
   return reply(200,{country,selection:'seller-reputation-pilot',items});
  }catch{return reply(503,{items:[]})}
