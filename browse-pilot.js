@@ -36,7 +36,7 @@ function cardFor(x){
  if(x.discount)detail.append(make('p',msg('Discount reported by eBay: ','Descuento informado por eBay: ')+x.discount.percent+'%'));
  detail.append(make('p',x.shipping===null||x.shipping===undefined?msg('Check shipping for your address on eBay','Consulta el env\u00edo a tu direcci\u00f3n en eBay'):msg('Indicative shipping: ','Env\u00edo orientativo: ')+money(x.shipping,x.currency)+msg(' (confirm address)',' (confirma tu direcci\u00f3n)')),make('p',x.returnsAccepted?msg('Returns accepted','Acepta devoluciones')+(x.returnDays?' / '+x.returnDays+msg(' days',' d\u00edas'):''):msg('Returns not accepted; see eBay terms','No acepta devoluciones; consulta condiciones de eBay')),make('p',msg('Checked: ','Consultado: ')+new Date(x.checkedAt).toLocaleString()));
  card.append(detail);
- const a=make('a',msg('View offer','Ver oferta'),'pilot-buy');a.href=x.url;a.rel='sponsored noopener noreferrer';a.target='_blank';a.setAttribute('aria-label',msg('View on eBay: ','Ver en eBay: ')+x.title);card.append(a);return card;
+ const a=make('a',msg('View on eBay','Ver en eBay'),'pilot-buy');a.href=x.url;a.rel='sponsored noopener noreferrer';a.target='_blank';a.setAttribute('aria-label',msg('View on eBay: ','Ver en eBay: ')+x.title);card.append(a);return card;
 }
 function render(){
  if(loading)return;

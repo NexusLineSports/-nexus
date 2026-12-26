@@ -72,3 +72,4 @@
 #ebay-catalog .pilot-pagination button:disabled{opacity:.45;cursor:default}
 @media(min-width:641px){#ebay-catalog{padding:22px}#ebay-catalog .ebay-provider-heading img{width:95px}#ebay-catalog .pilot-controls{grid-template-columns:repeat(4,minmax(0,1fr))}#ebay-catalog #pilot-listings{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#ebay-catalog .pilot-card{padding:12px}#ebay-catalog .pilot-card h3{font-size:.95rem}#ebay-catalog .pilot-price{font-size:1.15rem}}
 @media(min-width:1050px){#ebay-catalog #pilot-listings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.colabox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;margin:1rem 0}.colabox-grid article{border:1px solid #d6d6d6;border-radius:8px;padding:1rem}.colabox-grid a{display:inline-block;margin:.5rem 0}#colabox-offers [hidden]{display:none!important}
